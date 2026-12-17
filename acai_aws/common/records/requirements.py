@@ -82,13 +82,14 @@ def requirements(**kwargs):
             if kwargs.get('data_class') and inspect.isclass(kwargs['data_class']):
                 records_event.data_class = kwargs['data_class']
             start_timeout()
-            records_event.validate()
-            short_circuit = records_event.build_short_circuit_response()
-            if short_circuit is not None:
+            try:
+                records_event.validate()
+                short_circuit = records_event.build_short_circuit_response()
+                if short_circuit is not None:
+                    return short_circuit
+                result = func(records_event)
+            finally:
                 end_timeout()
-                return short_circuit
-            result = func(records_event)
-            end_timeout()
             run_after(records_event, result)
             if records_event.resolve_failure_mode() == FailureMode.RETURN_FAILURE:
                 result = _merge_batch_item_failures(result, records_event)

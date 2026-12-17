@@ -1,10 +1,11 @@
+import signal
 import unittest
 
 from acai_aws.common.records.exception import EventTimeOutException
 
 from tests.mocks.generic import mock_event
 from tests.mocks.generic.mock_class import MockDataClass
-from tests.mocks.generic.mock_functions import mock_generic, mock_timeout, before_call, after_call, call_list, mock_generic_dc
+from tests.mocks.generic.mock_functions import mock_generic, mock_timeout, mock_raises, before_call, after_call, call_list, mock_generic_dc
 
 
 class GenericRequirementsTest(unittest.TestCase):
@@ -33,3 +34,8 @@ class GenericRequirementsTest(unittest.TestCase):
             self.assertTrue(False)
         except EventTimeOutException as error:
             self.assertTrue(isinstance(error, EventTimeOutException))
+
+    def test_decorator_cancels_timeout_when_handler_raises(self):
+        with self.assertRaises(ValueError):
+            mock_raises(self.basic_event, None)
+        self.assertEqual(0, signal.alarm(0))

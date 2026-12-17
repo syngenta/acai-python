@@ -30,12 +30,14 @@ def requirements(**kwargs):
         def run_method(request, response):
             run_before(request, response)
             start_timeout(request.timeout)
-            if not response.has_errors and kwargs.get('data_class') and inspect.isclass(kwargs['data_class']):
-                data_class = kwargs['data_class'](request=request)
-                func(data_class, response)
-            elif not response.has_errors:
-                func(request, response)
-            end_timeout()
+            try:
+                if not response.has_errors and kwargs.get('data_class') and inspect.isclass(kwargs['data_class']):
+                    data_class = kwargs['data_class'](request=request)
+                    func(data_class, response)
+                elif not response.has_errors:
+                    func(request, response)
+            finally:
+                end_timeout()
             if not response.has_errors:
                 run_after(request, response)
             return response

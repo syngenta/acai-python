@@ -46,3 +46,7 @@ def patch(_, response):
     time.sleep(5)
     response.body = {'timeout_basic': 'timeout'}
     return response
+
+@requirements(timeout=30)
+def raises(_request, _response):
+    raise ValueError('boom')

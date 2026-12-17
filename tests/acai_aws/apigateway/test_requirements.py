@@ -1,3 +1,4 @@
+import signal
 import unittest
 
 from acai_aws.apigateway.exception import ApiTimeOutException
@@ -81,3 +82,8 @@ class ApigatewayRequirementsTest(unittest.TestCase):
             self.assertTrue(False)
         except ApiTimeOutException as error:
             self.assertTrue(isinstance(error, ApiTimeOutException))
+
+    def test_requirements_cancels_timeout_when_handler_raises(self):
+        with self.assertRaises(ValueError):
+            basic.raises(Request(self.basic_request), Response())
+        self.assertEqual(0, signal.alarm(0))
