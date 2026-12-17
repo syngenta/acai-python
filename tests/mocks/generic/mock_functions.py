@@ -38,3 +38,8 @@ def mock_generic_dc(data_class):
 def mock_timeout(event):
     time.sleep(5)
     return event
+
+
+@requirements(timeout=30)
+def mock_raises(event):
+    raise ValueError('boom')

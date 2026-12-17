@@ -36,8 +36,10 @@ def requirements(**kwargs):
             if kwargs.get('data_class') and inspect.isclass(kwargs['data_class']):
                 generic_event = kwargs['data_class'](event=generic_event)
             start_timeout()
-            result = func(generic_event)
-            end_timeout()
+            try:
+                result = func(generic_event)
+            finally:
+                end_timeout()
             run_after(generic_event, result)
             return result
 

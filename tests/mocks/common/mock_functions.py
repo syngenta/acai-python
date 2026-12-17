@@ -11,3 +11,7 @@ def mock_func_verbose(event):
 def mock_func_timeout(event):
     time.sleep(5)
     return event
+
+@requirements(timeout=30)
+def mock_func_raises(event):
+    raise ValueError('boom')

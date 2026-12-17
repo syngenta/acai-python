@@ -1,3 +1,4 @@
+import signal
 import unittest
 
 from acai_aws.common.records.exception import EventTimeOutException
@@ -23,7 +24,7 @@ from tests.mocks.s3 import mock_event as mock_s3
 from tests.mocks.sns import mock_event as mock_sns
 from tests.mocks.sqs import mock_event as mock_sqs
 
-from tests.mocks.common.mock_functions import mock_func_verbose, mock_func_timeout
+from tests.mocks.common.mock_functions import mock_func_verbose, mock_func_timeout, mock_func_raises
 
 
 class CommonRequirementsTest(unittest.TestCase):
@@ -85,3 +86,8 @@ class CommonRequirementsTest(unittest.TestCase):
             self.assertTrue(False)
         except EventTimeOutException as error:
             self.assertTrue(isinstance(error, EventTimeOutException))
+
+    def test_decorator_cancels_timeout_when_handler_raises(self):
+        with self.assertRaises(ValueError):
+            mock_func_raises(self.sqs_event, self.context)
+        self.assertEqual(0, signal.alarm(0))
